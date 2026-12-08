@@ -1,0 +1,16 @@
+name: Docker smoke test
+on: [push, pull_request]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait
+      - run: |
+          curl -fsS --retry 10 --retry-all-errors http://localhost:8080/api/health
+          curl -fsS -X POST http://localhost:8080/api/notes -H 'Content-Type: application/json' -d '{"title":"CI","content":"Smoke test"}'
+          curl -fsS http://localhost:8080/api/notes | grep 'Smoke test'
+      - if: always()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
