@@ -1,0 +1,8 @@
+services:
+  backend:
+    read_only: false
+    environment:
+      NODE_ENV: development
+    command: [node, --watch, server.js]
+    volumes:
+      - ./backend/server.js:/app/server.js:ro
